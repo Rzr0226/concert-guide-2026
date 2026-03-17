@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>2026演唱会抢票指南</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f1a;
+      --card-bg: #1a1a2e;
+      --card-border: #2a2a4a;
+      --accent1: #e94560;
+      --accent2: #0f3460;
+      --accent3: #533483;
+      --text-primary: #f0f0ff;
+      --text-secondary: #a0a0c0;
+      --text-muted: #606080;
+      --tag-sold: #e94560;
+      --tag-open: #00b894;
+      --tag-presale: #fdcb6e;
+      --tag-pending: #74b9ff;
+      --tag-unknown: #a29bfe;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, #0f3460 0%, #533483 50%, #e94560 100%);
+      padding: 28px 20px 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .header .subtitle {
+      font-size: 12px;
+      color: rgba(255,255,255,0.75);
+      margin-top: 6px;
+    }
+    .update-time {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 11px;
+      margin-top: 8px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    /* ===== SEARCH ===== */
+    .search-wrap {
+      padding: 14px 16px 0;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0 14px;
+      gap: 8px;
+    }
+    .search-box input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      padding: 11px 0;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-icon { color: var(--text-muted); font-size: 16px; }
+
+    /* ===== ARTIST FILTER ===== */
+    .filter-wrap {
+      padding: 12px 16px 0;
+      overflow-x: auto;
+    }
+    .filter-wrap::-webkit-scrollbar { display: none; }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .filter-btn {
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--card-bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--card-border);
+      flex-shrink: 0;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent1);
+      color: #fff;
+      border-color: var(--accent1);
+    }
+
+    /* ===== STATS ===== */
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      padding: 14px 16px 0;
+    }
+    .stat-card {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e94560, #a29bfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ===== MONTH GROUP ===== */
+    .month-group {
+      margin: 18px 16px 0;
+    }
+    .month-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .month-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent1);
+      flex-shrink: 0;
+    }
+    .month-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .month-count {
+      background: var(--accent1);
+      color: #fff;
+      font-size: 11px;
+      border-radius: 20px;
+      padding: 2px 9px;
+    }
+    .month-line {
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    /* ===== CONCERT CARD ===== */
+    .concert-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .concert-card:active { transform: scale(0.98); }
+    .concert-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--artist-color, var(--accent1));
+      border-radius: 4px 0 0 4px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .artist-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--artist-color, var(--accent1));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+    .artist-emoji { font-size: 14px; }
+
+    .ticket-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 4px 10px;
+      flex-shrink: 0;
+    }
+    .status-sold { background: rgba(233,69,96,0.15); color: var(--tag-sold); border: 1px solid rgba(233,69,96,0.3); }
+    .status-open { background: rgba(0,184,148,0.15); color: var(--tag-open); border: 1px solid rgba(0,184,148,0.3); }
+    .status-presale { background: rgba(253,203,110,0.15); color: var(--tag-presale); border: 1px solid rgba(253,203,110,0.3); }
+    .status-pending { background: rgba(116,185,255,0.15); color: var(--tag-pending); border: 1px solid rgba(116,185,255,0.3); }
+    .status-unknown { background: rgba(162,155,254,0.15); color: var(--tag-unknown); border: 1px solid rgba(162,155,254,0.3); }
+
+    .concert-name {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .info-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .info-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .info-value {
+      font-size: 12px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+    .info-item.full { grid-column: 1 / -1; }
+
+    .ticket-time-row {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ticket-icon { font-size: 16px; }
+    .ticket-label { font-size: 10px; color: var(--text-muted); }
+    .ticket-time { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .ticket-time.highlight { color: var(--accent1); }
+
+    .note-tag {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border-radius: 6px;
+      padding: 3px 8px;
+      margin-top: 8px;
+    }
+
+    /* ===== SHOW TIME BLOCK ===== */
+    .show-time-block {
+      margin-top: 10px;
+      background: rgba(108,92,231,0.12);
+      border: 1px solid rgba(108,92,231,0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .show-time-label {
+      font-size: 10px;
+      color: #a29bfe;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .show-time-single {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e0d9ff;
+      letter-spacing: 0.3px;
+    }
+    .show-time-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .show-time-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .show-time-date {
+      color: #a29bfe;
+      font-weight: 600;
+      min-width: 68px;
+      flex-shrink: 0;
+    }
+    .show-time-clock {
+      color: #e0d9ff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .show-time-note {
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    /* ===== TICKET ROUNDS ===== */
+    .ticket-rounds {
+      margin-top: 10px;
+      background: rgba(233,69,96,0.08);
+      border: 1px solid rgba(233,69,96,0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ticket-rounds-label {
+      font-size: 10px;
+      color: var(--accent1);
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .ticket-round-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .ticket-round-row:last-child { margin-bottom: 0; }
+    .round-badge {
+      background: var(--accent1);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+    .round-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent1);
+    }
+    .round-note {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .ticket-rounds.today {
+      background: rgba(233,69,96,0.15);
+      border-color: rgba(233,69,96,0.5);
+      animation: pulse-border 2s infinite;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(233,69,96,0.5); }
+      50% { border-color: rgba(233,69,96,0.9); }
+    }
+
+    /* ===== LEGEND ===== */
+    .legend {
+      margin: 18px 16px 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .legend-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .legend-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      margin: 24px 16px 0;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* ===== HIDDEN ===== */
+    .hidden { display: none !important; }
+
+    /* ===== NO RESULT ===== */
+    .no-result {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .no-result-icon { font-size: 40px; margin-bottom: 10px; }
+
+    /* ===== BACK TO TOP ===== */
+    .back-top {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 40px; height: 40px;
+      background: var(--accent1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(233,69,96,0.4);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 200;
+      border: none;
+      font-size: 18px;
+    }
+    .back-top.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎵 2026 演唱会抢票指南</h1>
+  <div class="subtitle">颜人中 · 陶喆 · 林俊杰 · 邓紫棋 · 周杰伦 · 华晨宇 · 五月天 · 陈奕迅 · 李荣浩</div>
+  <span class="update-time" id="updateTime">📅 数据更新于 2026-03-17</span>
+</div>
+
+<!-- 搜索 -->
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="搜索歌手、城市、场馆…" oninput="doSearch()">
+  </div>
+</div>
+
+<!-- 歌手筛选 -->
+<div class="filter-wrap">
+  <div class="filter-row" id="filterRow">
+    <button class="filter-btn active" onclick="filterArtist('all', this)">全部</button>
+    <button class="filter-btn" onclick="filterArtist('颜人中', this)">颜人中</button>
+    <button class="filter-btn" onclick="filterArtist('陶喆', this)">陶喆</button>
+    <button class="filter-btn" onclick="filterArtist('林俊杰', this)">林俊杰</button>
+    <button class="filter-btn" onclick="filterArtist('邓紫棋', this)">邓紫棋</button>
+    <button class="filter-btn" onclick="filterArtist('周杰伦', this)">周杰伦</button>
+    <button class="filter-btn" onclick="filterArtist('华晨宇', this)">华晨宇</button>
+    <button class="filter-btn" onclick="filterArtist('五月天', this)">五月天</button>
+    <button class="filter-btn" onclick="filterArtist('陈奕迅', this)">陈奕迅</button>
+    <button class="filter-btn" onclick="filterArtist('李荣浩', this)">李荣浩</button>
+  </div>
+</div>
+
+<!-- 统计 -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-num" id="totalCount">34</div>
+    <div class="stat-label">已知场次</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="openCount" style="background:linear-gradient(135deg,#00b894,#74b9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">5</div>
+    <div class="stat-label">可购票</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="soldCount" style="background:linear-gradient(135deg,#e94560,#fdcb6e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">6</div>
+    <div class="stat-label">已售罄</div>
+  </div>
+</div>
+
+<!-- 图例 -->
+<div class="legend">
+  <div class="legend-title">票务状态说明</div>
+  <div class="legend-grid">
+    <div class="legend-item"><div class="legend-dot" style="background:#00b894"></div> 可购票 / 预售中</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e94560"></div> 已售罄</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fdcb6e"></div> 预售进行中</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#74b9ff"></div> 开票时间待公布</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#a29bfe"></div> 巡演信息待官宣</div>
+  </div>
+</div>
+
+<!-- 主内容区 -->
+<div id="mainContent">
+
+<!-- ==================== 1-2月（已结束）==================== -->
+<div class="month-group" data-month="1-2月">
+  <div class="month-header">
+    <div class="month-dot" style="background:#636e72;"></div>
+    <div class="month-title">1–2月 抢票（已过）</div>
+    <div class="month-count" style="background:#636e72;">5场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 李荣浩 太原 -->
+  <div class="concert-card" data-artist="李荣浩" data-city="太原" style="--artist-color:#00cec9;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎸</span> 李荣浩</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">「黑马」世界巡回演唱会 · 太原站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 山西·太原</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.04.11 19:30</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">山西体育中心体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time">2026.01 下旬 已开票（已售罄）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 周杰伦 杭州 -->
+  <div class="concert-card" data-artist="周杰伦" data-city="杭州" style="--artist-color:#6c5ce7;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">👑</span> 周杰伦</div>
+      <div class="ticket-status status-open">● 预售中</div>
+    </div>
+    <div class="concert-name">「烟花杭州·嘉年华Ⅱ」2026世界巡回演唱会 · 杭州站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 浙江·杭州</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">杭州奥体中心体育场（大莲花）</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月03日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月04日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月05日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time highlight">2026.02.25 13:18（第一轮预售）</div>
+      </div>
+    </div>
+    <span class="note-tag">⚠️ 强实名制入场 · 热门场次可关注退票回流</span>
+  </div>
+
+  <!-- 陶喆 天津 -->
+  <div class="concert-card" data-artist="陶喆" data-city="天津" style="--artist-color:#f9a825;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎵</span> 陶喆</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">Soul Power II PLUS 2026世界巡回演唱会 · 天津站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 天津</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">天津奥林匹克中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月10日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月11日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月12日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time">2026.02.26 已开票（现已售罄）</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== 3月抢票 ==================== -->
+<div class="month-group" data-month="3月">
+  <div class="month-header">
+    <div class="month-dot"></div>
+    <div class="month-title">3月 抢票</div>
+    <div class="month-count">8场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 颜人中 宁波 -->
+  <div class="concert-card" data-artist="颜人中" data-city="宁波" style="--artist-color:#e84393;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎤</span> 颜人中</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">「MOMENTⁿ」2026世界巡回演唱会 · 宁波站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 浙江·宁波</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">宁波奥体中心体育馆</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共2场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">03月14日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">03月15日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time highlight">2026.03.12 12:00（已售罄）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 颜人中 北京 -->
+  <div class="concert-card" data-artist="颜人中" data-city="北京" style="--artist-color:#e84393;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎤</span> 颜人中</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">「MOMENTⁿ」2026世界巡回演唱会 · 北京站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 北京</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.03.28 19:00</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">华熙生物·润百颜中心</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time">2026.03 初 已开票（现已售罄）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 颜人中 上海 -->
+  <div class="concert-card" data-artist="颜人中" data-city="上海" style="--artist-color:#e84393;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎤</span> 颜人中</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">「MOMENTⁿ」2026世界巡回演唱会 · 上海站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 上海</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">梅赛德斯-奔驰文化中心</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月10日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月11日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月12日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time highlight">2026.03.17 12:00 开抢（河马票务，现已售罄）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 陶喆 武汉 -->
+  <div class="concert-card" data-artist="陶喆" data-city="武汉" style="--artist-color:#f9a825;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎵</span> 陶喆</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">Soul Power II PLUS 2026世界巡回演唱会 · 武汉站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 湖北·武汉</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">武汉体育中心主体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">03月27日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">03月28日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">03月29日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time">2026.03 初 已开票（现已售罄）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 李荣浩 杭州 -->
+  <div class="concert-card" data-artist="李荣浩" data-city="杭州" style="--artist-color:#00cec9;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎸</span> 李荣浩</div>
+      <div class="ticket-status status-sold">● 已售罄</div>
+    </div>
+    <div class="concert-name">「黑马」世界巡回演唱会 · 杭州站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 浙江·杭州</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.04.18 19:00</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">杭州奥体中心体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time highlight">2026.03.06 13:00（已售罄）</div>
+      </div>
+    </div>
+    <span class="note-tag">票务平台：纷玩岛 / 大麦 / 猫眼</span>
+  </div>
+
+  <!-- 邓紫棋 新加坡 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="新加坡" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2026世界巡回演唱会 · 新加坡站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🌏 新加坡</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.05.23 19:30</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">新加坡国家体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time highlight">2026.03.18 12:00（已开票）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥3480起</span>
+  </div>
+
+  <!-- 陶喆 重庆 -->
+  <div class="concert-card" data-artist="陶喆" data-city="重庆" style="--artist-color:#f9a825;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎵</span> 陶喆</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">Soul Power II PLUS 2026世界巡回演唱会 · 重庆站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 重庆</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">重庆奥体中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">05月08日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月09日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月10日（日）</span><span class="show-time-clock">19:00</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#fdcb6e;">2026.03 下旬 开票中（立即购买已开放）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥826起</span>
+  </div>
+
+  <!-- 陶喆 广州 -->
+  <div class="concert-card" data-artist="陶喆" data-city="广州" style="--artist-color:#f9a825;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎵</span> 陶喆</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">Soul Power II PLUS 2026世界巡回演唱会 · 广州站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 广东·广州</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">广州天河体育中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月24日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月25日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月26日（日）</span><span class="show-time-clock">19:00</span></div>
+      </div>
+    </div>
+    <div class="ticket-rounds today">
+      <div class="ticket-rounds-label">🔥 今晚开抢 · 2026.03.17</div>
+      <div class="ticket-round-row">
+        <span class="round-badge">第一轮</span>
+        <span class="round-time">20:00</span>
+        <span class="round-note">大麦网 / 猫眼演出</span>
+      </div>
+      <div class="ticket-round-row">
+        <span class="round-badge">第二轮</span>
+        <span class="round-time">20:30</span>
+        <span class="round-note">大麦网 / 猫眼演出</span>
+      </div>
+      <div class="ticket-round-row">
+        <span class="round-badge">第三轮</span>
+        <span class="round-time">21:00</span>
+        <span class="round-note">大麦网 / 猫眼演出</span>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥832起</span>
+  </div>
+
+  <!-- 周杰伦 南宁 -->
+  <div class="concert-card" data-artist="周杰伦" data-city="南宁" style="--artist-color:#6c5ce7;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">👑</span> 周杰伦</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「甜甜的南宁·嘉年华Ⅱ」2026世界巡回演唱会 · 南宁站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 广西·南宁</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">广西体育中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月17日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月18日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月19日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.03 中旬 待官方公布</div>
+      </div>
+    </div>
+    <span class="note-tag">⭐ 已获审批通过 · 购票平台：大麦 / 猫眼</span>
+  </div>
+
+</div>
+
+<!-- ==================== 4月抢票 ==================== -->
+<div class="month-group" data-month="4月">
+  <div class="month-header">
+    <div class="month-dot" style="background:#a29bfe;"></div>
+    <div class="month-title">4月 抢票</div>
+    <div class="month-count" style="background:#a29bfe;">8场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 颜人中 重庆 -->
+  <div class="concert-card" data-artist="颜人中" data-city="重庆" style="--artist-color:#e84393;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎤</span> 颜人中</div>
+      <div class="ticket-status status-presale">● 预售中</div>
+    </div>
+    <div class="concert-name">「MOMENTⁿ」2026世界巡回演唱会 · 重庆站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 重庆</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.04.18 19:00</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">华熙生物·润百颜中心（重庆）</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.03 底–04 初 待公布</div>
+      </div>
+    </div>
+    <span class="note-tag">关注官方微博获取开票通知</span>
+  </div>
+
+  <!-- 五月天 北京（鸟巢）-->
+  <div class="concert-card" data-artist="五月天" data-city="北京" style="--artist-color:#fd79a8;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🌙</span> 五月天</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「#5525+回到那一天」无限延伸版 · 北京站（连开12场）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 北京</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">国家体育场（鸟巢）</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共12场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月30日（四）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月01日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月02日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月03日（日）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月07日（三）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月08日（四）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月09日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月10日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月14日（三）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月15日（四）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月16日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月18日（日）</span><span class="show-time-clock">19:00</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.04 初 待官方公布（关注大麦/猫眼）</div>
+      </div>
+    </div>
+    <span class="note-tag">⭐ 已获审批通过 · 12场次 · 票价约¥925起</span>
+  </div>
+
+  <!-- 颜人中 长沙 -->
+  <div class="concert-card" data-artist="颜人中" data-city="长沙" style="--artist-color:#e84393;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎤</span> 颜人中</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「MOMENTⁿ」2026世界巡回演唱会 · 长沙站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 湖南·长沙</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">长沙国际会展中心</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共2场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">04月25日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">04月26日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.04 初 待官方公布</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 颜人中 深圳 -->
+  <div class="concert-card" data-artist="颜人中" data-city="深圳" style="--artist-color:#e84393;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎤</span> 颜人中</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「MOMENTⁿ」2026世界巡回演唱会 · 深圳站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 广东·深圳</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">华润深圳湾体育中心"春茧"体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共2场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">05月10日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月11日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.04 中旬 待官方公布</div>
+      </div>
+    </div>
+    <span class="note-tag">⭐ 已获审批通过</span>
+  </div>
+
+  <!-- 李荣浩 哈尔滨 -->
+  <div class="concert-card" data-artist="李荣浩" data-city="哈尔滨" style="--artist-color:#00cec9;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎸</span> 李荣浩</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「黑马」世界巡回演唱会 · 哈尔滨站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 黑龙江·哈尔滨</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.05.03 19:00</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">哈尔滨国际会展中心体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.04 上旬 待公布</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 李荣浩 南宁 -->
+  <div class="concert-card" data-artist="李荣浩" data-city="南宁" style="--artist-color:#00cec9;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎸</span> 李荣浩</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「黑马」世界巡回演唱会 · 南宁站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 广西·南宁</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.05.23 19:30</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">广西体育中心体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.04 下旬 待公布</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 陶喆 上海 -->
+  <div class="concert-card" data-artist="陶喆" data-city="上海" style="--artist-color:#f9a825;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎵</span> 陶喆</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">Soul Power II PLUS 2026世界巡回演唱会 · 上海站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 上海</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">上海虹口足球场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">05月22日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月23日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月24日（日）</span><span class="show-time-clock">19:00</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#fdcb6e;">2026.04 下旬 待官方公布（立即购买已开放）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥979起</span>
+  </div>
+
+  <!-- 邓紫棋 厦门 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="厦门" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2026世界巡回演唱会 · 厦门站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 福建·厦门</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">厦门奥林匹克体育中心-白鹭体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">05月01日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月02日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">05月03日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.04 待公布（已获审批）</div>
+      </div>
+    </div>
+    <span class="note-tag">购票平台：有票网 / 大麦网</span>
+  </div>
+
+</div>
+
+<!-- ==================== 5月抢票 ==================== -->
+<div class="month-group" data-month="5月">
+  <div class="month-header">
+    <div class="month-dot" style="background:#00b894;"></div>
+    <div class="month-title">5月 抢票</div>
+    <div class="month-count" style="background:#00b894;">2场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 李荣浩 贵阳 -->
+  <div class="concert-card" data-artist="李荣浩" data-city="贵阳" style="--artist-color:#00cec9;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎸</span> 李荣浩</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「黑马」世界巡回演唱会 · 贵阳站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 贵州·贵阳</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.05.30 19:30</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">贵阳奥林匹克体育中心体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.05 初 待公布</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 李荣浩 呼和浩特 -->
+  <div class="concert-card" data-artist="李荣浩" data-city="呼和浩特" style="--artist-color:#00cec9;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎸</span> 李荣浩</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">「黑马」世界巡回演唱会 · 呼和浩特站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 内蒙古·呼和浩特</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.06.27 20:00</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">呼和浩特体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.05 下旬 待公布</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== 6月抢票 ==================== -->
+<div class="month-group" data-month="6月">
+  <div class="month-header">
+    <div class="month-dot" style="background:#fdcb6e;"></div>
+    <div class="month-title">6月 抢票</div>
+    <div class="month-count" style="background:#fdcb6e;color:#333;">2场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 邓紫棋 杭州 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="杭州" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2.0 世界巡回演唱会 · 杭州站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 浙江·杭州</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">杭州奥体中心体育场（大莲花）</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">07月10日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">07月11日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">07月12日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.06 初 待公布（已获审批）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥300起</span>
+  </div>
+
+  <!-- 邓紫棋 天津 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="天津" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-open">● 可购票</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2.0 世界巡回演唱会 · 天津站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 天津</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">天津奥林匹克体育中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">07月24日（五）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">07月25日（六）</span><span class="show-time-clock">19:30</span></div>
+        <div class="show-time-row"><span class="show-time-date">07月26日（日）</span><span class="show-time-clock">19:30</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.06 下旬 待公布（已获审批）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥300起</span>
+  </div>
+
+</div>
+
+<!-- ==================== 7月抢票 ==================== -->
+<div class="month-group" data-month="7月">
+  <div class="month-header">
+    <div class="month-dot" style="background:#74b9ff;"></div>
+    <div class="month-title">7月 抢票</div>
+    <div class="month-count" style="background:#74b9ff;color:#333;">2场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 邓紫棋 南昌 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="南昌" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2.0 世界巡回演唱会 · 南昌站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 江西·南昌</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">江西省奥林匹克体育中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">08月07日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">08月08日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">08月09日（日）</span><span class="show-time-clock">19:00</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.07 初 待公布（已获审批）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥300起</span>
+  </div>
+
+  <!-- 邓紫棋 重庆 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="重庆" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2.0 世界巡回演唱会 · 重庆站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 重庆</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">重庆奥体中心体育场</span>
+      </div>
+    </div>
+    <div class="show-time-block">
+      <div class="show-time-label">🎭 演出时间（共3场）</div>
+      <div class="show-time-list">
+        <div class="show-time-row"><span class="show-time-date">08月21日（五）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">08月22日（六）</span><span class="show-time-clock">19:00</span></div>
+        <div class="show-time-row"><span class="show-time-date">08月23日（日）</span><span class="show-time-clock">19:00</span></div>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.07 下旬 待公布（已获审批）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥300起</span>
+  </div>
+
+</div>
+
+<!-- ==================== 8月抢票 ==================== -->
+<div class="month-group" data-month="8月">
+  <div class="month-header">
+    <div class="month-dot" style="background:#a29bfe;"></div>
+    <div class="month-title">8月 抢票</div>
+    <div class="month-count" style="background:#a29bfe;">1场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 邓紫棋 深圳 -->
+  <div class="concert-card" data-artist="邓紫棋" data-city="深圳" style="--artist-color:#ff7675;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">⚡</span> 邓紫棋</div>
+      <div class="ticket-status status-pending">● 开票待公布</div>
+    </div>
+    <div class="concert-name">I AM GLORIA 2.0 世界巡回演唱会 · 深圳站</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 广东·深圳</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.09.18起（约6场）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">深圳大运中心体育场</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#74b9ff;">2026.08 待公布（已获审批）</div>
+      </div>
+    </div>
+    <span class="note-tag">票价约¥300起</span>
+  </div>
+
+</div>
+
+<!-- ==================== 官宣后抢票 ==================== -->
+<div class="month-group" data-month="待官宣">
+  <div class="month-header">
+    <div class="month-dot" style="background:#a29bfe;"></div>
+    <div class="month-title">待官宣后抢票</div>
+    <div class="month-count" style="background:#a29bfe;">6场</div>
+    <div class="month-line"></div>
+  </div>
+
+  <!-- 周杰伦 北京（推测） -->
+  <div class="concert-card" data-artist="周杰伦" data-city="北京" style="--artist-color:#6c5ce7;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">👑</span> 周杰伦</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">「黄金甲北京·嘉年华Ⅱ」2026世界巡回演唱会 · 北京站（待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 北京</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.06.26–06.28 19:30（推测）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">国家体育场（鸟巢，推测）</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">官宣后公布，持续关注大麦/猫眼</div>
+      </div>
+    </div>
+    <span class="note-tag">⚠️ 此为网络推测信息，请以官方公告为准</span>
+  </div>
+
+  <!-- 周杰伦 三亚（推测） -->
+  <div class="concert-card" data-artist="周杰伦" data-city="三亚" style="--artist-color:#6c5ce7;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">👑</span> 周杰伦</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">「珊瑚海三亚·嘉年华Ⅱ」2026世界巡回演唱会 · 三亚站（待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 海南·三亚</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.07.17–07.19 19:30（推测）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">三亚白鹭体育场（推测）</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">官宣后公布</div>
+      </div>
+    </div>
+    <span class="note-tag">⚠️ 此为网络推测，请以官方公告为准</span>
+  </div>
+
+  <!-- 周杰伦 南京（推测） -->
+  <div class="concert-card" data-artist="周杰伦" data-city="南京" style="--artist-color:#6c5ce7;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">👑</span> 周杰伦</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">「东风破南京·嘉年华Ⅱ」2026世界巡回演唱会 · 南京站（待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 江苏·南京</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.08.01–08.03 19:30（推测）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">南京奥体中心（推测）</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">官宣后公布</div>
+      </div>
+    </div>
+    <span class="note-tag">⚠️ 此为网络推测，请以官方公告为准</span>
+  </div>
+
+  <!-- 周杰伦 广州（推测） -->
+  <div class="concert-card" data-artist="周杰伦" data-city="广州" style="--artist-color:#6c5ce7;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">👑</span> 周杰伦</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">「简单爱广州·嘉年华Ⅱ」2026世界巡回演唱会 · 广州站（待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 广东·广州</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026.10.15–10.17（推测）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">广东奥体中心（推测）</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">官宣后公布</div>
+      </div>
+    </div>
+    <span class="note-tag">⚠️ 此为网络推测，请以官方公告为准</span>
+  </div>
+
+  <!-- 华晨宇 郑州 -->
+  <div class="concert-card" data-artist="华晨宇" data-city="郑州" style="--artist-color:#0984e3;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🚀</span> 华晨宇</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">火星演唱会 · 郑州站（已透露，待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 河南·郑州</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026年5–7月（具体待官宣）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">郑州（场馆待公布）</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">官宣后公布，关注华晨宇官微</div>
+      </div>
+    </div>
+    <span class="note-tag">⚠️ 本轮深圳收官后，郑州等新城市筹备中</span>
+  </div>
+
+  <!-- 陈奕迅 系列 -->
+  <div class="concert-card" data-artist="陈奕迅" data-city="多城" style="--artist-color:#b2bec3;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎧</span> 陈奕迅</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">Arcadia 2026亚洲巡回演唱会（内地城市待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🌏 台北/横滨/澳门等亚洲多城</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026年下半年（内地待定）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">各城市场馆待官宣</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">内地场次待官宣，关注大麦/猫眼</div>
+      </div>
+    </div>
+    <span class="note-tag">计划7月起内地多城，包括杭州/海口/广州/南京等</span>
+  </div>
+
+  <!-- 林俊杰 （待宣） -->
+  <div class="concert-card" data-artist="林俊杰" data-city="多城" style="--artist-color:#55efc4;">
+    <div class="card-top">
+      <div class="artist-badge"><span class="artist-emoji">🎼</span> 林俊杰</div>
+      <div class="ticket-status status-unknown">⚠ 待官宣</div>
+    </div>
+    <div class="concert-name">JJ20 FINAL LAP 世界巡回演唱会（内地城市待官宣）</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">演出城市</span>
+        <span class="info-value">🏙 北京/上海/杭州/南京（待定）</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">演出时间</span>
+        <span class="info-value">2026年下半年（待定）</span>
+      </div>
+      <div class="info-item full">
+        <span class="info-label">演出场馆</span>
+        <span class="info-value">各城市场馆待官宣</span>
+      </div>
+    </div>
+    <div class="ticket-time-row">
+      <span class="ticket-icon">🎫</span>
+      <div>
+        <div class="ticket-label">抢票时间</div>
+        <div class="ticket-time" style="color:#a29bfe;">官宣后发布，购票平台：大麦 / 猫眼</div>
+      </div>
+    </div>
+    <span class="note-tag">JJ20系列已在北京等城市结束；FINAL LAP内地场次筹备中</span>
+  </div>
+
+</div>
+
+<!-- 无结果提示 -->
+<div class="no-result hidden" id="noResult">
+  <div class="no-result-icon">🔍</div>
+  <div>没有找到相关演出信息</div>
+</div>
+
+</div><!-- end mainContent -->
+
+<!-- 底部说明 -->
+<div class="footer">
+  <p>⚠️ 数据来源：大麦网、有票网、猫眼演出等公开渠道</p>
+  <p>部分标注"推测"的场次尚未官宣，请以官方公告为准</p>
+  <p>强实名制演出须本人身份证+人脸识别入场</p>
+  <p style="margin-top:8px;color:#404060;">© 2026 演唱会抢票追踪 · 数据每日更新</p>
+</div>
+
+<!-- 返回顶部 -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// 更新时间
+document.getElementById('updateTime').textContent = '📅 数据更新于 ' + new Date().toLocaleDateString('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g, '-');
+
+// 返回顶部按钮
+window.addEventListener('scroll', function() {
+  var btn = document.getElementById('backTop');
+  if (window.scrollY > 300) btn.classList.add('show');
+  else btn.classList.remove('show');
+});
+
+// 当前筛选
+var currentArtist = 'all';
+var currentSearch = '';
+
+// 歌手筛选
+function filterArtist(artist, btn) {
+  currentArtist = artist;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter();
+}
+
+// 搜索
+function doSearch() {
+  currentSearch = document.getElementById('searchInput').value.toLowerCase().trim();
+  applyFilter();
+}
+
+// 统一应用筛选
+function applyFilter() {
+  var cards = document.querySelectorAll('.concert-card');
+  var visible = 0;
+  cards.forEach(function(card) {
+    var artist = card.dataset.artist || '';
+    var city = card.dataset.city || '';
+    var text = card.textContent.toLowerCase();
+    var matchArtist = currentArtist === 'all' || artist === currentArtist;
+    var matchSearch = !currentSearch || text.includes(currentSearch);
+    if (matchArtist && matchSearch) {
+      card.classList.remove('hidden');
+      visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+
+  // 显示/隐藏月份组
+  document.querySelectorAll('.month-group').forEach(function(group) {
+    var hasVisible = group.querySelectorAll('.concert-card:not(.hidden)').length > 0;
+    group.style.display = hasVisible ? '' : 'none';
+  });
+
+  // 无结果
+  document.getElementById('noResult').classList.toggle('hidden', visible > 0);
+
+  // 更新统计
+  updateStats();
+}
+
+// 更新统计
+function updateStats() {
+  var visCards = document.querySelectorAll('.concert-card:not(.hidden)');
+  var total = visCards.length;
+  var open = 0, sold = 0;
+  visCards.forEach(function(c) {
+    var s = c.querySelector('.ticket-status');
+    if (!s) return;
+    if (s.classList.contains('status-open') || s.classList.contains('status-presale')) open++;
+    if (s.classList.contains('status-sold')) sold++;
+  });
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('openCount').textContent = open;
+  document.getElementById('soldCount').textContent = sold;
+}
+</script>
+</body>
+</html>
